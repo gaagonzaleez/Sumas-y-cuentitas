@@ -184,6 +184,10 @@ def hash_cfg(c: dict) -> str:
 
 AUDIO = RAIZ / 'content' / 'audio'
 
+NOMBRE_LETRA = {'a': 'a', 'b': 'be', 'c': 'ce', 'd': 'de', 'e': 'e', 'f': 'efe', 'g': 'ge', 'h': 'hache', 'i': 'i', 'j': 'jota', 'k': 'ca',
+                'l': 'ele', 'm': 'eme', 'n': 'ene', 'ñ': 'eñe', 'o': 'o', 'p': 'pe', 'q': 'cu', 'r': 'erre', 's': 'ese', 't': 'te', 'u': 'u',
+                'v': 'uve', 'w': 'doble uve', 'x': 'equis', 'y': 'ye', 'z': 'zeta', 'í': 'i', 'é': 'e', 'á': 'a', 'ó': 'o', 'ú': 'u'}
+
 
 def manifiesto() -> dict:
     return json.loads((AUDIO / 'manifiesto.json').read_text())['claves']
@@ -228,7 +232,14 @@ def generar_parte(guia: str, parte: int, partes: int, salida: Path, minutos: flo
     errores = 0
     for clave in lista:
         try:
-            decir(c, texto_para_voz(clave, man[clave]), destino / f'{clave}.mp3')
+            try:
+                decir(c, texto_para_voz(clave, man[clave]), destino / f'{clave}.mp3')
+            except Exception:
+                # Chatterbox no puede decir una letra sola ("g", "t"): se dice su nombre ("ge", "te").
+                letra = re.sub(r'[^a-záéíóúñ]', '', man[clave].strip().lower())
+                if len(letra) != 1:
+                    raise
+                decir(c, NOMBRE_LETRA.get(letra, letra) + ',', destino / f'{clave}.mp3')
         except Exception as e:
             print('  error con', clave, man[clave], e, flush=True)
             errores += 1
