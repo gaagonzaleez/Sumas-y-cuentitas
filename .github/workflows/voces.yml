@@ -60,7 +60,8 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
-      max-parallel: 20
+      # 16, no 20: así quedan lugares libres para las pruebas y la publicación de la app.
+      max-parallel: 16
       matrix: ${{ fromJson(needs.plan.outputs.matriz) }}
     steps:
       - uses: actions/checkout@v4
