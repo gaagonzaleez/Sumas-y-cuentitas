@@ -59,8 +59,8 @@ export function ElegirMascota() {
           return (
             <button key={m.id} onClick={() => (tiene ? setEspecie(m.id) : setComprar(m.id))} aria-pressed={sel}
               aria-label={`${m.nombre}${tiene ? '' : `, cuesta ${m.precio} monedas`}`}
-              style={{ position: 'relative', borderRadius: 22, padding: '12px 8px', background: tiene ? (sel ? 'var(--lavanda)' : '#fff') : '#F3EEFF', border: `4px ${tiene ? 'solid' : 'dashed'} ${sel ? 'var(--violeta)' : tiene ? 'var(--lavanda)' : '#9C8FC4'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              {sel && <span style={{ position: 'absolute', top: 8, right: 8, background: 'var(--violeta)', color: '#fff', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icono nombre="tilde" size={20} /></span>}
+              style={{ position: 'relative', borderRadius: 22, padding: '12px 8px', background: tiene ? (sel ? 'linear-gradient(180deg, #6a1a25, #3a0c13)' : 'linear-gradient(180deg, #4a0f17, #2a0910)') : '#2a1417', border: `4px ${tiene ? 'solid' : 'dashed'} ${sel ? 'var(--violeta)' : tiene ? 'var(--lavanda)' : '#9C8FC4'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+              {sel && <span style={{ position: 'absolute', top: 8, right: 8, background: 'var(--violeta)', color: '#3b0a10', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icono nombre="tilde" size={20} /></span>}
               {!tiene && <span className="pildora chica" style={{ position: 'absolute', top: 8, right: 8, background: 'var(--amarillo)' }}><Icono nombre="candado" size={14} /> {m.precio}</span>}
               <MascotaSVG especie={m.id} etapa="bebe" animo={sel ? 'contenta' : 'normal'} size={92} />
               <span style={{ fontWeight: 800 }}>{m.nombre}</span>

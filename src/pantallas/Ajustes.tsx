@@ -53,7 +53,7 @@ export function Ajustes() {
       </div>
       <div className="empuja" />
       {esCreadora(j.apodo) && <button className="boton ancho" onClick={() => ir('/creadora')}><Icono nombre="usuaria" /> Panel de creadora</button>}
-      <button className="boton blanco ancho" onClick={() => ir('/adulta/entrar?a=/adulta/panel')}><Icono nombre="usuaria" /> Panel de la adulta</button>
+      <button className="boton blanco ancho" onClick={() => ir('/adulta/entrar?a=/adulta/panel')}><Icono nombre="usuaria" /> Panel para mamá o papá</button>
       <button className="boton blanco ancho" onClick={() => { salir(); ir('/entrar'); }}><Icono nombre="salir" /> Salir</button>
       <BuscarActualizacion />
     </main>

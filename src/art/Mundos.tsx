@@ -34,8 +34,8 @@ export function Camino({ puntos, alto }: { puntos: { x: number; y: number }[]; a
   }
   return (
     <svg viewBox={`0 0 100 ${alto}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
-      <path d={d} fill="none" stroke="rgba(91,63,224,0.12)" strokeWidth="18" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <path d={d} fill="none" stroke="#FFF4D1" strokeWidth="11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke="rgba(255,214,120,0.18)" strokeWidth="18" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke="#3a1a12" strokeWidth="11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <path className="camino-anda" d={d} fill="none" stroke="#FFC93C" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -72,21 +72,39 @@ export function IslaMundo({ id, suelo, acento, size = 96, abierta = true }: { id
   );
 }
 
-/** Cielo del mapa: degradado, sol, nubes que pasan lento y colinas lejanas. */
+/** Fondo del mapa: noche de circo bajo la carpa, con estrellas, reflectores, guirnaldas y aserrín. */
 export function CieloMapa({ alto }: { alto: number }) {
+  const estrellas = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37) % 100, y: ((i * 53) % 100) * 0.8, r: i % 3 ? 1 : 1.8 }));
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #B9DCFF 0%, #DDEBFF 35%, #E8F7EE 75%, #CFEFD9 100%)' }} />
-      <div style={{ position: 'absolute', right: -40, top: -40, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, #FFF6C9 0%, rgba(255,233,140,0.6) 35%, rgba(255,233,140,0) 70%)' }} />
-      {[0.08, 0.3, 0.55, 0.78].map((y, i) => (
-        <svg key={y} className="nube" width={i % 2 ? 120 : 90} height={44} viewBox="0 0 120 44" style={{ position: 'absolute', top: y * alto, left: 0, animationDuration: `${48 + i * 14}s`, animationDelay: `${-i * 13}s`, opacity: 0.9 }}>
-          <path d="M14 38 Q2 38 4 28 Q6 18 20 20 Q24 6 42 8 Q56 0 66 12 Q82 6 90 20 Q108 18 112 30 Q114 38 102 38 Z" fill="#fff" />
+    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 24 }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 60% at 50% 0%, #3a1030 0%, #1c0a1c 45%, #14070a 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, opacity: 0.35, background: 'repeating-conic-gradient(from 0deg at 50% -6%, #8e1823 0deg 6deg, #d9c8a2 6deg 12deg)', WebkitMaskImage: 'linear-gradient(180deg, #000 0%, transparent 22%)', maskImage: 'linear-gradient(180deg, #000 0%, transparent 22%)' }} />
+      <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
+        {estrellas.map((e, i) => (
+          <circle key={i} className={i % 4 === 0 ? 'titila' : undefined} cx={`${e.x}%`} cy={`${e.y}%`} r={e.r} fill="#fff6dc" opacity={0.55} style={{ animationDelay: `${(i % 7) * 0.6}s` }} />
+        ))}
+      </svg>
+      <div className="reflector" style={{ left: '8%' }} />
+      <div className="reflector" style={{ right: '8%', animationDelay: '-3.5s' }} />
+      {[0.18, 0.5, 0.82].map((y) => (
+        <svg key={y} viewBox="0 0 400 40" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, top: y * alto - 20, width: '100%', height: 40, opacity: 0.85 }}>
+          <path d="M0 4 Q200 44 400 4" fill="none" stroke="#2a1410" strokeWidth="2" />
+          {Array.from({ length: 11 }, (_, i) => {
+            const t = i / 10;
+            const cx = t * 400;
+            const cy = 4 + 4 * 40 * t * (1 - t) * 0.5 + 4;
+            return (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r="9" fill={['#ffd27a', '#ff9d6b', '#fff0b8'][i % 3]} opacity="0.35" />
+                <circle cx={cx} cy={cy} r="2.6" fill="#fffbe8" />
+              </g>
+            );
+          })}
         </svg>
       ))}
-      <svg viewBox="0 0 400 120" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', height: 140 }}>
-        <path d="M0 70 Q60 30 130 60 T260 50 T400 60 V120 H0 Z" fill="#BDE8C8" />
-        <path d="M0 95 Q90 60 190 90 T400 85 V120 H0 Z" fill="#A6DEB4" />
-      </svg>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, background: 'linear-gradient(180deg, #cfa970 0%, #80602f 100%)' }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: -10, height: 12, background: 'repeating-linear-gradient(90deg, #b3202a 0 30px, #f1e6cc 30px 60px)', boxShadow: '0 -3px 0 #e8c46a, 0 6px 10px rgba(0,0,0,.45)' }} />
+      </div>
     </div>
   );
 }

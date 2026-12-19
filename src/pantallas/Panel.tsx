@@ -103,7 +103,7 @@ export function Panel() {
           ))}
         </div>
       </div>
-      <h2>Para repasar juntas</h2>
+      <h2>Para repasar en familia</h2>
       {errores.length === 0 ? (
         <p className="tarjeta suave">Esta semana no hubo errores repetidos. ¡Viene muy bien!</p>
       ) : (

@@ -49,7 +49,7 @@ export function ElegirGuia() {
                 <span className="suave">{INFO[g].desc}</span>
               </span>
             </button>
-            <p className="burbuja" style={{ background: 'var(--fondo)', borderRadius: 16 }}>“{FRASES[g].presentacion as string}”</p>
+            <p className="burbuja" style={{ borderRadius: 16 }}>“{FRASES[g].presentacion as string}”</p>
             <button className="boton borde chico ancho" onClick={() => escuchar(g)}>
               <Icono nombre="play" /> {INFO[g].escuchar}
             </button>

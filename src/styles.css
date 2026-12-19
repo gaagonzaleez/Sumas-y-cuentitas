@@ -1,37 +1,52 @@
 :root {
-  --violeta: #5b3fe0;
-  --violeta-oscuro: #3f28b8;
+  /* Tema "Gran Carpa" (decisión de Ga, dic. 2026): noche de circo, rayas rojas y crema, oro y bordó.
+     Los nombres viejos se mantienen para no romper nada: --violeta ahora es el oro de los acentos,
+     --blanco es la superficie bordó y --tinta el texto crema sobre fondo oscuro. */
+  --oro: #f2b53a;
+  --oro-claro: #ffd97a;
+  --oro-oscuro: #a66a12;
+  --oro-borde: #c99a3a;
+  --bordo: #4a0f17;
+  --bordo-oscuro: #22070b;
+  --bordo-medio: #6a1a25;
+  --rojo-carpa: #a81c27;
+  --crema: #fff3cf;
+  --crema-papel: #fff6dc;
+  --texto-papel: #3b0a10;
+  --texto-papel-suave: #6e3a3f;
+  --violeta: var(--oro);
+  --violeta-oscuro: var(--oro-oscuro);
+  --violeta-claro: var(--oro-claro);
   --amarillo: #ffc93c;
   --amarillo-claro: #fff4d1;
-  --turquesa: #0fa88f;
+  --turquesa: #12b0a8;
   --turquesa-oscuro: #0b7a68;
   --turquesa-claro: #d7f5ee;
   --coral: #e8505b;
-  --coral-oscuro: #b8323d;
+  --coral-oscuro: #ff8f96;
   --coral-claro: #ffe3e6;
   --naranja: #f29a2e;
-  --naranja-texto: #a85200;
+  --naranja-texto: #ffcf8f;
   --naranja-claro: #ffe9cc;
-  --tinta: #2b2350;
-  --tinta-suave: #5e5780;
-  --fondo: #f3eeff;
-  --lila: #cfc6f5;
-  --lavanda: #e9e3ff;
-  --blanco: #ffffff;
+  --tinta: var(--crema);
+  --tinta-suave: #e9d9b4;
+  --fondo: #14070a;
+  --lila: #7a2a35;
+  --lavanda: #5a1a24;
+  --blanco: #2a0a10;
   --celeste: #cde9ff;
   --sombra: 0 4px 0;
-  /* Volumen tipo juguete: sombras teñidas de violeta (no grises) y brillo interno arriba. */
-  --sombra-tarjeta: 0 1px 1px rgba(59, 40, 184, 0.06), 0 6px 14px -4px rgba(59, 40, 184, 0.16), 0 18px 36px -18px rgba(59, 40, 184, 0.22);
-  --sombra-flota: 0 10px 24px -8px rgba(43, 35, 80, 0.35);
-  --brillo: inset 0 2px 0 rgba(255, 255, 255, 0.4);
-  --violeta-claro: #7a62f0;
+  --sombra-tarjeta: 0 2px 0 rgba(0, 0, 0, 0.35), 0 14px 30px -12px rgba(0, 0, 0, 0.7);
+  --sombra-flota: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+  --brillo: inset 0 2px 0 rgba(255, 255, 255, 0.45);
   --turquesa-medio: #13b89c;
-  --radio: 20px;
-  --fuente-titulo: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --radio: 18px;
+  --fuente-gala: 'Abril Fatface', Georgia, serif;
+  --fuente-titulo: 'Oswald', 'Nunito', system-ui, sans-serif;
   --fuente-texto: 'Nunito', system-ui, sans-serif;
   --seguro-abajo: env(safe-area-inset-bottom, 0px);
   --seguro-arriba: env(safe-area-inset-top, 0px);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -310,4 +325,142 @@ button { cursor: pointer; }
 @media (max-width: 380px) {
   .encabezado-pildoras .pildora { padding: 6px 9px; gap: 4px; }
   .encabezado-pildoras .pildora.estrellas { display: none; }
+}
+
+
+/* ======================================================================
+   Tema GRAN CARPA: va al final para ganarle a los estilos anteriores.
+   ====================================================================== */
+body {
+  color: var(--crema);
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(20, 7, 10, 0) 0%, rgba(20, 7, 10, 0.55) 55%, #14070a 100%),
+    linear-gradient(180deg, rgba(20, 7, 10, 0.35), rgba(20, 7, 10, 0.92) 70%),
+    repeating-conic-gradient(from 0deg at 50% -18%, #8e1823 0deg 5deg, #d9c8a2 5deg 10deg);
+  background-attachment: fixed;
+}
+/* Guirnalda de luces arriba de todo, como en la carpa. */
+body::before {
+  content: ''; position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff2c0' stop-opacity='.95'/%3E%3Cstop offset='.3' stop-color='%23ffc46b' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23ff9d6b' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 8 Q120 46 240 8' fill='none' stroke='%231b1010' stroke-width='2'/%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='20' cy='19' r='13'/%3E%3Ccircle cx='60' cy='29' r='13'/%3E%3Ccircle cx='100' cy='33' r='13'/%3E%3Ccircle cx='140' cy='33' r='13'/%3E%3Ccircle cx='180' cy='29' r='13'/%3E%3Ccircle cx='220' cy='19' r='13'/%3E%3C/g%3E%3Cg fill='%23fffbe8'%3E%3Ccircle cx='20' cy='19' r='3'/%3E%3Ccircle cx='60' cy='29' r='3'/%3E%3Ccircle cx='100' cy='33' r='3'/%3E%3Ccircle cx='140' cy='33' r='3'/%3E%3Ccircle cx='180' cy='29' r='3'/%3E%3Ccircle cx='220' cy='19' r='3'/%3E%3C/g%3E%3C/svg%3E") repeat-x top left / 240px 64px;
+  opacity: 0.9;
+}
+#root { position: relative; z-index: 1; }
+:focus-visible { outline-color: var(--oro-claro); }
+
+/* Títulos de gala: Abril Fatface en oro. Carteles y botones: Oswald. */
+h1, h2 { font-family: var(--fuente-gala); font-weight: 400; letter-spacing: 0.01em; }
+h1 {
+  font-size: 34px; line-height: 1.05;
+  background: linear-gradient(180deg, #fff1b0 0%, #f2b53a 55%, #c27e17 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #3b0a10) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+h2 { font-size: 26px; color: var(--oro); text-shadow: 0 2px 0 #3b0a10; }
+h3, .titulo { font-family: var(--fuente-titulo); font-weight: 600; letter-spacing: 0.01em; }
+.suave { color: var(--tinta-suave); }
+
+/* Tarjetas: bordó con borde dorado. */
+.tarjeta {
+  background: linear-gradient(180deg, #4a0f17 0%, #2a0910 100%);
+  border: 2px solid rgba(201, 154, 58, 0.75);
+  color: var(--crema);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.15), var(--sombra-tarjeta);
+}
+.tarjeta.borde { border: 2px solid var(--oro-borde); }
+
+/* Botones: dorados, letras de cartel. */
+.boton {
+  font-family: var(--fuente-titulo); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #ffe596 0%, #f2b53a 52%, #d18a1c 100%);
+  color: #3b0a10; text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
+  box-shadow: var(--brillo), 0 5px 0 #8a560e, 0 12px 22px -8px rgba(0, 0, 0, 0.7);
+}
+.boton:active:not(:disabled) { box-shadow: var(--brillo), 0 1px 0 #8a560e, 0 3px 8px -4px rgba(0, 0, 0, 0.6); }
+.boton:disabled { background: #3d1a20; color: #b89c9f; box-shadow: 0 4px 0 #22070b; text-shadow: none; }
+.boton.blanco {
+  background: linear-gradient(180deg, #5a1520 0%, #36090f 100%); color: var(--crema); text-shadow: none;
+  box-shadow: inset 0 0 0 2px var(--oro-borde), 0 5px 0 #1a0507, 0 12px 20px -10px rgba(0, 0, 0, 0.7);
+}
+.boton.blanco:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--oro-borde), 0 1px 0 #1a0507; }
+.boton.borde { background: transparent; color: var(--oro); border: 2px solid var(--oro); box-shadow: none; text-shadow: none; }
+.boton.verde { background: linear-gradient(180deg, #1cc7a7 0%, #0b7a68 70%); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); box-shadow: var(--brillo), 0 5px 0 #06463c, 0 12px 22px -8px rgba(0, 0, 0, 0.7); }
+.boton.peligro { background: linear-gradient(180deg, #5a1520, #36090f); color: #ffb3b8; box-shadow: inset 0 0 0 2px #b8323d, 0 5px 0 #1a0507; text-shadow: none; }
+.boton-icono {
+  background: linear-gradient(180deg, #5a1520, #36090f); color: var(--crema);
+  box-shadow: inset 0 0 0 2px var(--oro-borde), 0 3px 0 #1a0507, 0 8px 16px -8px rgba(0, 0, 0, 0.7);
+}
+.boton-icono.violeta { background: linear-gradient(180deg, #ffe596, #f2b53a 55%, #d18a1c); color: #3b0a10; box-shadow: var(--brillo), 0 3px 0 #8a560e; }
+.boton-link { color: var(--oro-claro); }
+
+.chip { background: linear-gradient(180deg, #4a0f17, #2a0910); border: 2px solid rgba(201, 154, 58, 0.6); color: var(--crema); font-family: var(--fuente-titulo); font-weight: 500; letter-spacing: 0.02em; }
+.chip[aria-pressed='true'], .chip[aria-selected='true'] { background: linear-gradient(180deg, #ffe596, #f2b53a 55%, #d18a1c); color: #3b0a10; border-color: transparent; box-shadow: var(--brillo), 0 3px 0 #8a560e; }
+
+.pildora { font-family: var(--fuente-titulo); font-weight: 600; letter-spacing: 0.02em; }
+.pildora.monedas, .pildora.estrellas { background: linear-gradient(180deg, #4a0f17, #2a0910); color: var(--crema); box-shadow: inset 0 0 0 2px var(--oro-borde), 0 4px 10px -6px rgba(0, 0, 0, 0.7); }
+.pildora.violeta { background: linear-gradient(180deg, #ffe596, #f2b53a 55%, #d18a1c); color: #3b0a10; }
+
+/* Papel crema (como una entrada de circo): campos, globitos de las guías y respuestas. */
+.campo label, .etiqueta { color: var(--crema); }
+.campo input, .campo select { background: var(--crema-papel); color: var(--texto-papel); border: 2px solid var(--oro-borde); }
+.campo input::placeholder { color: #9a7a6e; }
+.campo input:focus, .campo select:focus { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(242, 181, 58, 0.35); }
+.campo .ayuda { color: var(--tinta-suave); }
+.campo .aviso { color: #ffb3b8; }
+.casilla input { accent-color: var(--oro); }
+.burbuja { background: var(--crema-papel); color: var(--texto-papel); box-shadow: inset 0 0 0 2px #e8cf96, var(--sombra-tarjeta); }
+.burbuja .suave { color: var(--texto-papel-suave); }
+
+.opcion {
+  border: 2px solid #e2c27a; background: linear-gradient(180deg, #fffaf0 0%, #f6e7c4 100%); color: var(--texto-papel);
+  box-shadow: 0 5px 0 #a87a2c, 0 12px 20px -10px rgba(0, 0, 0, 0.7);
+}
+.opcion:active:not(:disabled) { box-shadow: 0 1px 0 #a87a2c; }
+.opcion.ok { border-color: #0b7a68; background: linear-gradient(180deg, #e9fbf6, #c4f0e3); color: #075a4c; box-shadow: 0 5px 0 #0b7a68, 0 0 0 6px rgba(18, 176, 168, 0.3); }
+.opcion.mal { border-color: #b8323d; background: #3a1418; color: #d9b8b2; }
+
+.barra { background: #2a0910; box-shadow: inset 0 0 0 1px rgba(201, 154, 58, 0.4), inset 0 2px 3px rgba(0, 0, 0, 0.5); }
+
+.menu {
+  background: rgba(30, 8, 12, 0.88); border-top: 2px solid rgba(201, 154, 58, 0.7);
+  box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.8);
+}
+.menu a { color: var(--tinta-suave); font-family: var(--fuente-titulo); font-weight: 500; letter-spacing: 0.03em; }
+.menu a[aria-current='page'] { background: linear-gradient(180deg, #ffe596, #f2b53a 55%, #d18a1c); color: #3b0a10; box-shadow: var(--brillo); }
+
+.modal-fondo { background: rgba(10, 3, 5, 0.65); }
+.modal { background: linear-gradient(180deg, #4a0f17, #22070b); color: var(--crema); border: 2px solid var(--oro-borde); }
+
+.aviso-caja.verde { background: rgba(18, 176, 168, 0.16); color: #a9f2e2; box-shadow: inset 0 0 0 2px rgba(18, 176, 168, 0.5); }
+.aviso-caja.naranja { background: rgba(242, 154, 46, 0.16); color: #ffd39b; box-shadow: inset 0 0 0 2px rgba(242, 154, 46, 0.5); }
+.aviso-caja.amarillo { background: rgba(255, 201, 60, 0.14); color: #ffe39a; box-shadow: inset 0 0 0 2px rgba(255, 201, 60, 0.45); }
+.aviso-caja.lila { background: rgba(255, 243, 207, 0.08); color: var(--crema); box-shadow: inset 0 0 0 2px rgba(201, 154, 58, 0.4); }
+.sin-conexion { background: #5a3a10; color: #ffe0a8; }
+
+/* Fichas de nivel: monedas doradas; la actual, roja de circo con borde de oro. */
+.ficha { background: linear-gradient(180deg, #5a1520, #2a0910); color: var(--crema); border: 3px solid var(--oro-borde); box-shadow: 0 5px 0 #14070a, 0 12px 18px -8px rgba(0, 0, 0, 0.8); font-family: var(--fuente-titulo); }
+.ficha.hecha { background: linear-gradient(180deg, #ffe596, #f2b53a 55%, #d18a1c); color: #3b0a10; border-color: #fff1b0; box-shadow: var(--brillo), 0 5px 0 #8a560e; }
+.ficha.actual { color: #fff6dc; background: linear-gradient(180deg, #ef5964 0%, #a81c27 70%); border-color: var(--oro-claro); box-shadow: var(--brillo), 0 5px 0 #46090f, 0 0 0 6px rgba(242, 181, 58, 0.35), 0 0 30px 6px rgba(255, 200, 100, 0.35); }
+.ficha.cerrada { background: #2a1417; color: #9b7f7c; border-color: #4a2a2e; box-shadow: 0 4px 0 #0e0406; }
+.cartel { background: linear-gradient(180deg, rgba(74, 15, 23, 0.95), rgba(34, 7, 11, 0.95)); color: var(--crema); border: 1.5px solid var(--oro-borde); }
+.isla-insignia { border-color: var(--oro-claro); }
+.halo { background: radial-gradient(circle, rgba(255, 214, 120, 0.6) 0%, rgba(255, 214, 120, 0) 65%); }
+
+/* Reflectores que barren la escena (en el mapa y en los festejos). */
+.reflector { position: absolute; top: -20px; width: 140px; height: 120%; transform-origin: 50% 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(180deg, rgba(255, 235, 190, 0.28), rgba(255, 235, 190, 0)); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); animation: reflector 7s ease-in-out infinite alternate; }
+@keyframes reflector { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.titila { animation: titila 2.6s ease-in-out infinite; }
+@keyframes titila { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+
+/* Recuadros claros dentro del juego (bloques, grupos, cuentas…): ahí el texto va oscuro.
+   Se detectan por su fondo claro, así no hay que tocar cada dibujo. */
+.papel,
+[style*="background: rgb(255, 255, 255)"], [style*="background: rgb(255, 244, 209)"], [style*="background: rgb(243, 238, 255)"],
+[style*="background: rgb(255, 227, 230)"], [style*="background: rgb(215, 245, 238)"], [style*="background: rgb(233, 227, 255)"],
+[style*="background: rgb(205, 233, 255)"], [style*="background: rgb(251, 248, 255)"],
+[style*="background: var(--turquesa-claro)"], [style*="background: var(--amarillo-claro)"], [style*="background: var(--coral-claro)"],
+[style*="background: var(--naranja-claro)"], [style*="background: var(--celeste)"] {
+  --tinta: var(--texto-papel); --tinta-suave: var(--texto-papel-suave); color: var(--texto-papel);
 }

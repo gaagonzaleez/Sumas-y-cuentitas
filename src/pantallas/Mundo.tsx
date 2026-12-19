@@ -29,7 +29,7 @@ export function Mundo({ id }: { id: string }) {
         <PildoraMonedas n={j.monedas} />
       </div>
       {m.nota && <p className="aviso-caja amarillo" style={{ margin: 0 }}>{m.nota}</p>}
-      <div style={{ position: 'relative', height: alto, borderRadius: 32, background: `radial-gradient(420px 260px at 85% 0%, rgba(255,255,255,0.7), rgba(255,255,255,0) 70%), linear-gradient(180deg, ${m.colores.cielo} 0%, ${m.colores.suelo} 100%)`, boxShadow: 'var(--sombra-tarjeta)', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', height: alto, borderRadius: 32, background: `radial-gradient(420px 260px at 85% 0%, rgba(255,230,170,0.25), rgba(255,230,170,0) 70%), linear-gradient(180deg, rgba(20,7,10,0.62), rgba(20,7,10,0.82)), linear-gradient(180deg, ${m.colores.cielo} 0%, ${m.colores.suelo} 100%)`, border: '2px solid rgba(201,154,58,0.6)', boxShadow: 'var(--sombra-tarjeta)', overflow: 'hidden' }}>
         <Camino puntos={puntos} alto={alto} />
         <div className="flota-suave" style={{ position: 'absolute', right: 6, top: 8 }}><IslaMundo id={m.id} suelo={m.colores.suelo} acento={m.colores.acento} size={104} /></div>
         {niveles.map((n, i) => {

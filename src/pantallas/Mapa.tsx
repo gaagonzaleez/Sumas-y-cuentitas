@@ -21,7 +21,7 @@ export function Encabezado() {
   const actual = mundoActual(j.progreso);
   const n = nivelActual(j.progreso, actual);
   return (
-    <header className="fila entre" style={{ background: '#fff', margin: '-20px -20px 0', padding: 'calc(14px + var(--seguro-arriba)) 16px 14px' }}>
+    <header className="fila entre" style={{ background: 'rgba(30, 8, 12, 0.88)', borderBottom: '2px solid rgba(201, 154, 58, 0.7)', margin: '-20px -20px 0', padding: 'calc(14px + var(--seguro-arriba)) 16px 14px' }}>
       <button className="fila" style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', minHeight: 48, flex: 1, minWidth: 0 }} onClick={() => ir('/avatar')} aria-label="Cambiar mi personaje">
         {j.avatar && <AvatarCirculo avatar={j.avatar} size={48} />}
         <span className="col" style={{ gap: 0, minWidth: 0 }}>
@@ -88,7 +88,7 @@ export function Mapa() {
                 {esActual && <span className="halo" />}
                 <IslaMundo id={id} suelo={m.colores.suelo} acento={m.colores.acento} size={tam} abierta={abierto} />
                 {!abierto && (
-                  <span className="isla-insignia" style={{ background: '#fff', color: 'var(--tinta-suave)' }}><Icono nombre="candado" size={20} /></span>
+                  <span className="isla-insignia" style={{ background: '#2a1417', color: 'var(--tinta-suave)' }}><Icono nombre="candado" size={20} /></span>
                 )}
                 {abierto && (
                   <span className="isla-insignia" style={{ background: terminado ? 'linear-gradient(180deg,#FFE27A,#FFC93C)' : esActual ? 'linear-gradient(180deg,var(--violeta-claro),var(--violeta))' : '#fff', color: esActual ? '#fff' : 'var(--tinta)' }}>

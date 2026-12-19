@@ -69,7 +69,7 @@ export function Entrar() {
         ir('/inicio', true);
       } else {
         setMensaje('¡Casi! Esos no eran. Probá otra vez despacito.');
-        decir('¡Casi! Probemos de nuevo juntas.');
+        decir('¡Casi! Probemos de nuevo.');
         setElegidos([]);
       }
     }

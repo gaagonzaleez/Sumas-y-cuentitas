@@ -31,9 +31,9 @@ export function Nivel({ id }: { id: string }) {
         const actual = g === proximo && abierto;
         const desc = descripcionGrado(nivel, mundo.escala, g);
         return (
-          <section key={g} className="tarjeta col" style={{ border: `4px solid ${actual ? 'var(--violeta)' : 'transparent'}`, background: abierto ? '#fff' : 'var(--lavanda)', gap: 10, padding: '14px 14px' }}>
+          <section key={g} className="tarjeta col" style={{ border: actual ? '3px solid var(--violeta)' : undefined, background: abierto ? undefined : '#2a1417', gap: 10, padding: '14px 14px' }}>
             <div className="fila" style={{ gap: 14 }}>
-            <span style={{ width: 54, height: 54, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: hecho ? 'var(--turquesa-oscuro)' : actual ? 'var(--violeta)' : '#D9D0F7', color: hecho || actual ? '#fff' : 'var(--tinta)', fontFamily: 'var(--fuente-titulo)', fontSize: 26 }}>
+            <span style={{ width: 54, height: 54, borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: hecho ? 'var(--turquesa-oscuro)' : actual ? 'linear-gradient(180deg, #ffe596, #f2b53a 55%, #d18a1c)' : 'var(--bordo-medio)', color: hecho ? '#fff' : actual ? '#3b0a10' : 'var(--crema)', border: '2px solid var(--oro-borde)', fontFamily: 'var(--fuente-titulo)', fontSize: 26 }}>
               {hecho ? <Icono nombre="tilde" size={30} grosor={3} /> : abierto ? g : <Icono nombre="candado" />}
             </span>
             <div className="col" style={{ gap: 2, flex: 1 }}>

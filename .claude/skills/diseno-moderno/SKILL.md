@@ -9,12 +9,15 @@ Pedido de Ga: que el juego se vea moderno, con mejores gráficos y animaciones, 
 Referencias de estilo (mecánicas visuales, nunca copiar arte ni marcas): juegos actuales para chicos en celular,
 con volumen suave, colores vivos, mucho movimiento chiquito y festejos generosos.
 
-## Lo que NO se toca (reglas del proyecto)
-- Paleta base de `:root` en `src/styles.css` (violeta, turquesa, amarillo, coral, naranja, tinta). Se pueden sumar
-  tonos derivados (más claros/oscuros) para degradados, siempre como variables.
-- Tipografías Fredoka (títulos) y Nunito (texto).
-- Accesibilidad: botones ≥ 44 px, texto ≥ 16 px, contraste 4,5:1 del texto sobre su fondo real (también sobre degradados),
-  el color nunca es la única señal, y todo movimiento se apaga con `prefers-reduced-motion`.
+## Estética: "Gran Carpa" (decisión de Ga, diciembre 2026)
+Ga pidió que todo el juego se vea como su juego "Gran Carpa – Noche de acróbatas": noche bajo una carpa de circo.
+- Fondo: noche bordó (#14070A) con rayas de carpa rojas y crema que salen de arriba, viñeta y una guirnalda de luces cálidas.
+- Superficies: tarjetas bordó (#4A0F17 → #2A0910) con borde dorado (#C99A3A) y texto crema (#FFF3CF / #E9D9B4).
+- "Papel" crema (#FFF6DC) con texto bordó (#3B0A10) para globitos, respuestas, campos y recuadros del juego (clase `.papel`).
+- Acentos en oro (#F2B53A, claro #FFD97A, oscuro #A66A12). Botones dorados con letra bordó; secundarios bordó con borde de oro.
+- Letras: Abril Fatface para títulos (h1 con degradé dorado), Oswald para carteles, botones y números, Nunito para leer.
+- Los nombres viejos de variables siguen (por compatibilidad): `--violeta` = oro, `--blanco` = superficie bordó, `--tinta` = texto crema.
+- Siempre: botones ≥ 44 px, texto ≥ 16 px, contraste 4,5:1 (hay una prueba en tests/unit/contraste.test.ts), movimiento que se apaga con "reducir movimiento".
 
 ## Volumen y profundidad (en vez de "plano con borde negro")
 - Superficies: tarjetas blancas con sombra en capas suave (`--sombra-tarjeta`), radio 24–28 px, borde blanco translúcido.

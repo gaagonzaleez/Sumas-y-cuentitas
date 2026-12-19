@@ -9,7 +9,7 @@ Lo único que se mantiene siempre, porque cuida a quienes juegan: todo gratis y 
 
 ## Leé esto primero, en este orden
 1. `docs/SPEC.md` — especificación completa. La sección **“Decisiones finales”** (al final) prevalece sobre todo lo demás.
-2. `docs/design/README.md` y `docs/design/png/` — 15 pantallas de referencia (estructura, jerarquía, paleta, tipografía). Podés mejorar detalles, no cambiar la paleta, la tipografía ni las reglas de accesibilidad.
+2. `docs/design/README.md` y `docs/design/png/` — 15 pantallas de referencia (estructura, jerarquía, paleta, tipografía). Podés mejorar detalles, no cambiar las reglas de accesibilidad. Decisión de Ga (dic. 2026): la estética es la de «Gran Carpa» (noche de circo, rayas rojas y crema, guirnaldas de luces, oro y bordó; títulos en Abril Fatface y carteles en Oswald). Ver `.claude/skills/diseno-moderno/SKILL.md`.
 3. Este archivo.
 
 ## Permisos

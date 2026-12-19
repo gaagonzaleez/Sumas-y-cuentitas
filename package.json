@@ -16,8 +16,10 @@
     "catalogo": "vite-node scripts/catalogo.ts"
   },
   "dependencies": {
+    "@fontsource/abril-fatface": "^5.3.1",
     "@fontsource/fredoka": "^5.1.0",
     "@fontsource/nunito": "^5.1.0",
+    "@fontsource/oswald": "^5.3.1",
     "@supabase/supabase-js": "^2.45.4",
     "idb": "^8.0.0",
     "react": "^18.3.1",

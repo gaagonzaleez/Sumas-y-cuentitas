@@ -218,7 +218,7 @@ function Carta({ n, color }: { n: number; color: string }) {
       <rect x="7" y="7" width="42" height="64" rx="5" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray="3 3" />
       <path d="M12 10l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill={color} />
       <path d="M44 58l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill={color} />
-      <text x="28" y="48" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="600" fontSize={n >= 100 ? 20 : 28} fill={T}>{n}</text>
+      <text x="28" y="48" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="600" fontSize={n >= 100 ? 20 : 28} fill={T}>{n}</text>
     </svg>
   );
 }
@@ -241,7 +241,7 @@ function Balanza({ izquierda, derecha }: { izquierda: string; derecha: string })
     <g>
       <path d={`M${x} 34L${x - 50} 62M${x} 34L${x + 50} 62`} stroke={T} strokeWidth="2" />
       <path d={`M${x - 58} 62h116l-12 30h-92z`} fill="#FFF4D1" stroke={T} strokeWidth="2.5" strokeLinejoin="round" />
-      <text x={x} y="85" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="600" fontSize="22" fill={T}>{t}</text>
+      <text x={x} y="85" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="600" fontSize="22" fill={T}>{t}</text>
     </g>
   );
   return (
