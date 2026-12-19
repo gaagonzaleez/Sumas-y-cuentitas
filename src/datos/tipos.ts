@@ -62,9 +62,19 @@ export interface Jugadora {
   alcancia?: { itemId: string; guardado: number };
   ultimaRachaPremiada?: string;
   retosCobrados: string[];
+  /** Misiones del día (se renuevan cada día) y el cofre sorpresa. */
+  misiones?: MisionesDia;
   /** Estrellas por semana (lunes AAAA-MM-DD) para la tabla del grupo. */
   estrellasPorSemana: Record<string, number>;
   actualizadaEn: number;
+}
+
+export interface MisionesDia {
+  dia: string;
+  elegidas: string[];
+  progreso: Record<string, number>;
+  cobradas: string[];
+  cofre: boolean;
 }
 
 export interface CuentaAdulta {

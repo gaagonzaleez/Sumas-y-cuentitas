@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as db from '../../src/datos/db';
 import { avatarInicial, borrarJugadora, cambiarClaveAdulta, crearCuenta, crearJugadora, elegirJugadora, iniciar, jugadoraActual, leerEstado, verificarAdulta } from '../../src/datos/estado';
-import { alimentarMascota, banarMascota, comprarItem, completarGrado, elegirMascota, elegirMeta, guardarEnAlcancia, ofertasDeLaSemana, perderMonedas, registrarIntento, sinLoNoComprado } from '../../src/datos/juego';
+import { abrirCofre, alimentarMascota, avanzarMision, cobrarMision, elegirMisiones, misionesDeHoy, banarMascota, comprarItem, completarGrado, elegirMascota, elegirMeta, guardarEnAlcancia, ofertasDeLaSemana, perderMonedas, registrarIntento, sinLoNoComprado } from '../../src/datos/juego';
 import { ITEMS } from '../../src/content/catalogo';
 import { config, MUNDOS } from '../../src/content';
 import { resumirJugadora, totales } from '../../src/datos/resumen';
@@ -156,6 +156,33 @@ describe('equivocarse, comida y probador (pedidos de Ga)', () => {
     const a = sinLoNoComprado({ ...avatarInicial(), cabeza: caro.id }, [], avatarInicial());
     expect(a.cabeza).toBeUndefined();
     expect(sinLoNoComprado({ ...avatarInicial(), cabeza: caro.id }, [caro.id], avatarInicial()).cabeza).toBe(caro.id);
+  });
+});
+
+describe('misiones del día y cofre', () => {
+  it('cada día salen 3 misiones (2 de aprender y 1 de la mascota), siempre las mismas para ese día', () => {
+    const a = elegirMisiones('perfil-1', '2026-12-20');
+    expect(a).toHaveLength(3);
+    expect(elegirMisiones('perfil-1', '2026-12-20')).toEqual(a);
+    const grupos = a.map((id) => config.misiones.lista.find((m) => m.id === id)!.grupo);
+    expect(grupos.filter((g) => g === 'aprender')).toHaveLength(2);
+    expect(grupos.filter((g) => g === 'mascota')).toHaveLength(1);
+  });
+
+  it('completar las 3 misiones da monedas y abre el cofre (una sola vez)', async () => {
+    const j = await crearJugadora('Cometa', '2.º grado');
+    elegirJugadora(j.id);
+    const m0 = jugadoraActual()!.monedas;
+    for (const t of ['acierto', 'primerIntento', 'grado', 'alimentar', 'banar', 'pelota'] as const) await avanzarMision(t, 20);
+    await avanzarMision('combo', 12);
+    const hoy = misionesDeHoy(jugadoraActual()!);
+    expect(hoy.lista.every((x) => x.lista)).toBe(true);
+    for (const x of hoy.lista) expect(await cobrarMision(x.id)).toBe(config.misiones.premioMision);
+    expect(await cobrarMision(hoy.lista[0].id)).toBe(0);
+    const cofre = await abrirCofre();
+    expect(cofre).toBeGreaterThanOrEqual(config.misiones.premioCofre.minimo);
+    expect(await abrirCofre()).toBe(0);
+    expect(jugadoraActual()!.monedas).toBe(m0 + 3 * config.misiones.premioMision + cofre);
   });
 });
 

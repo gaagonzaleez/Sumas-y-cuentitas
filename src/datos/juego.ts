@@ -354,3 +354,70 @@ export function erroresParaRepasar(j: Jugadora, hoy = diaArgentina()): { tag: st
     .sort((a, b) => b[1] - a[1])
     .map(([tag, veces]) => ({ tag, veces }));
 }
+
+// ---------- Misiones del día y cofre sorpresa ----------
+type Mision = (typeof config.misiones.lista)[number];
+export type TipoMision = Mision['tipo'];
+
+/** Elige las misiones del día: siempre las mismas para ese día y ese perfil. */
+export function elegirMisiones(jugadoraId: string, dia: string): string[] {
+  const az = crearAzar(Array.from(jugadoraId + dia).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7));
+  const elegidas: string[] = [];
+  for (const [grupo, n] of Object.entries(config.misiones.porDia)) {
+    const tipos = new Set<string>();
+    for (const m of az.mezclar(config.misiones.lista.filter((x) => x.grupo === grupo))) {
+      if (tipos.size >= n || tipos.has(m.tipo)) continue;
+      tipos.add(m.tipo);
+      elegidas.push(m.id);
+    }
+  }
+  return elegidas;
+}
+
+export function misionesDeHoy(j: Jugadora, hoy = diaArgentina()) {
+  const m = j.misiones?.dia === hoy ? j.misiones : { dia: hoy, elegidas: elegirMisiones(j.id, hoy), progreso: {}, cobradas: [], cofre: false };
+  const lista = m.elegidas.map((id) => {
+    const def = config.misiones.lista.find((x) => x.id === id)!;
+    const hecho = Math.min(def.meta, m.progreso[id] ?? 0);
+    return { ...def, texto: def.texto.replace('{n}', String(def.meta)), hecho, lista: hecho >= def.meta, cobrada: m.cobradas.includes(id) };
+  });
+  return { estado: m, lista, cofreListo: lista.every((x) => x.cobrada) && !m.cofre, cofreAbierto: m.cofre };
+}
+
+/** Suma avance a las misiones de ese tipo (el combo guarda el mejor del día). */
+export async function avanzarMision(tipo: TipoMision, valor = 1) {
+  const hoy = diaArgentina();
+  await actualizar((x) => {
+    const { estado } = misionesDeHoy(x, hoy);
+    const progreso = { ...estado.progreso };
+    for (const id of estado.elegidas) {
+      const def = config.misiones.lista.find((d) => d.id === id)!;
+      if (def.tipo !== tipo) continue;
+      progreso[id] = tipo === 'combo' ? Math.max(progreso[id] ?? 0, valor) : (progreso[id] ?? 0) + valor;
+    }
+    return { ...x, misiones: { ...estado, progreso } };
+  });
+}
+
+export async function cobrarMision(id: string): Promise<number> {
+  const j = jugadoraActual();
+  if (!j) return 0;
+  const m = misionesDeHoy(j);
+  const it = m.lista.find((x) => x.id === id);
+  if (!it || !it.lista || it.cobrada) return 0;
+  const premio = config.misiones.premioMision;
+  await actualizar((x) => ({ ...x, monedas: x.monedas + premio, misiones: { ...m.estado, cobradas: [...m.estado.cobradas, id] } }));
+  return premio;
+}
+
+/** Abre el cofre (con las 3 misiones cobradas): monedas sorpresa. */
+export async function abrirCofre(): Promise<number> {
+  const j = jugadoraActual();
+  if (!j) return 0;
+  const m = misionesDeHoy(j);
+  if (!m.cofreListo) return 0;
+  const { minimo, maximo } = config.misiones.premioCofre;
+  const premio = minimo + Math.floor(Math.random() * (maximo - minimo + 1));
+  await actualizar((x) => ({ ...x, monedas: x.monedas + premio, misiones: { ...m.estado, cofre: true } }));
+  return premio;
+}

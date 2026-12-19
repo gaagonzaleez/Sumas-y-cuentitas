@@ -9,7 +9,7 @@ import { frase, fraseMascota, ITEMS, mascotaPorId } from '../content/catalogo';
 import { animoDe, avisoBarra, cacasVisibles, enRegresoFeliz, etapaDe, necesidadDe, panzaLlena } from '../engine/mascota';
 import { diaArgentina } from '../engine/semana';
 import { useEstado, useJugadora } from '../datos/estado';
-import { alimentarMascota, banarMascota, comprarItem, darRemedio, jugarConMascota, limpiarCacaMascota, mimarMascota, precioFinal, revisarSalud, vestirMascota } from '../datos/juego';
+import { alimentarMascota, avanzarMision, banarMascota, comprarItem, darRemedio, jugarConMascota, limpiarCacaMascota, mimarMascota, precioFinal, revisarSalud, vestirMascota } from '../datos/juego';
 import { sonido } from '../audio/voz';
 import { MenuInferior, Modal, PildoraMonedas } from '../ui/comunes';
 import { ir } from '../ui/router';
@@ -238,6 +238,7 @@ export function MiMascota() {
       return;
     }
     const favorita = especie.favorita === id;
+    void avanzarMision('alimentar');
     setMensaje('');
     setBoca('abierta');
     setComiendo({ id, mordidas: 0, desde });
@@ -328,6 +329,7 @@ export function MiMascota() {
         setAtrapadas(n);
         if (n >= cfg.pelota.atrapadasParaGanar) {
           const sumo = await jugarConMascota();
+          void avanzarMision('pelota');
           sonido('festejo');
           flotar('corazon', b.x, b.y - 40, 7);
           reaccionar('giro', 900);
@@ -381,6 +383,7 @@ export function MiMascota() {
     despues(900, async () => {
       setFlotantes((f) => f.filter((x) => x.tipo !== 'burbuja'));
       await banarMascota();
+      void avanzarMision('banar');
       const b = bocaEnEscena();
       flotar('brillo', b.x, b.y - 30, 8, 1400);
       sonido('festejo');

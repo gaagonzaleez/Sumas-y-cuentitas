@@ -13,6 +13,7 @@ import { useEstado, useJugadora } from '../datos/estado';
 import { erroresParaRepasar } from '../datos/juego';
 import { AvisoSinConexion, Estrellas, GuiaDice, MenuInferior, PildoraEstrellas, PildoraMonedas } from '../ui/comunes';
 import { ir } from '../ui/router';
+import { TarjetaMisiones } from './Misiones';
 
 const ALTO = 150;
 
@@ -65,6 +66,7 @@ export function Mapa() {
           <Icono nombre="adelante" />
         </button>
       )}
+      <TarjetaMisiones />
       <div style={{ position: 'relative', height: altoTotal, borderRadius: 32, margin: '0 -8px', maxWidth: 560, alignSelf: 'center', width: '100%', boxShadow: 'var(--sombra-tarjeta)' }}>
         <CieloMapa alto={altoTotal} />
         <Camino puntos={puntos.map((p) => ({ x: p.x, y: p.y }))} alto={altoTotal} />

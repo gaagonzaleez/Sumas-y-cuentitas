@@ -1,0 +1,20 @@
+{
+  "_nota": "Misiones del día: cada día salen 3 (dos de aprender y una de la mascota). Cada una da monedas al cobrarla y, con las 3 cobradas, se abre el cofre sorpresa. El combo son respuestas bien al primer intento seguidas.",
+  "porDia": { "aprender": 2, "mascota": 1 },
+  "premioMision": 5,
+  "premioCofre": { "minimo": 10, "maximo": 25 },
+  "lista": [
+    { "id": "aciertos", "grupo": "aprender", "tipo": "acierto", "meta": 15, "texto": "Respondé bien {n} preguntas" },
+    { "id": "primer-intento", "grupo": "aprender", "tipo": "primerIntento", "meta": 8, "texto": "Acertá {n} al primer intento" },
+    { "id": "combo", "grupo": "aprender", "tipo": "combo", "meta": 5, "texto": "Hacé un combo de {n} seguidas" },
+    { "id": "grado", "grupo": "aprender", "tipo": "grado", "meta": 1, "texto": "Completá un grado" },
+    { "id": "dos-grados", "grupo": "aprender", "tipo": "grado", "meta": 2, "texto": "Completá {n} grados" },
+    { "id": "alimentar", "grupo": "mascota", "tipo": "alimentar", "meta": 1, "texto": "Dale de comer a tu mascota" },
+    { "id": "banar", "grupo": "mascota", "tipo": "banar", "meta": 1, "texto": "Bañá a tu mascota" },
+    { "id": "pelota", "grupo": "mascota", "tipo": "pelota", "meta": 1, "texto": "Jugá a la pelota con tu mascota" }
+  ],
+  "combo": {
+    "_nota": "Monedas extra al llegar a cada hito del combo (en el mismo grado).",
+    "hitos": { "3": 1, "5": 2, "8": 3, "10": 5 }
+  }
+}

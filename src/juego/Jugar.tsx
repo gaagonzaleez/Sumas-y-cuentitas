@@ -14,7 +14,7 @@ import type { Ejercicio } from '../engine/tipos';
 import { mundoDesbloqueado } from '../engine/progreso';
 import type { Jugadora } from '../datos/tipos';
 import { actualizar, useJugadora } from '../datos/estado';
-import { anotarError, completarGrado, ganar, perderMonedas, registrarIntento, sumarTiempoDeJuego } from '../datos/juego';
+import { anotarError, avanzarMision, completarGrado, ganar, perderMonedas, registrarIntento, sumarTiempoDeJuego } from '../datos/juego';
 import { callar, configurarVoz, decir, precargar, sonido, useAudioEstado } from '../audio/voz';
 import { Modal } from '../ui/comunes';
 import { ir } from '../ui/router';
@@ -86,6 +86,9 @@ export function Jugar({ nivelId, grado, repasoTag }: Props) {
   const [ultimas, setUltimas] = useState(0);
   // Monedas que se fueron por equivocarse (decisión de Ga) y cuántas van en esta pregunta.
   const [perdida, setPerdida] = useState(0);
+  // Combo: respuestas bien al primer intento seguidas. En cada hito, festejo y monedas extra.
+  const [combo, setCombo] = useState(0);
+  const [hito, setHito] = useState<{ n: number; bonus: number } | null>(null);
   const restadasEnPregunta = useRef(0);
   const [salir, setSalir] = useState(false);
   const [descanso, setDescanso] = useState(false);
@@ -209,6 +212,7 @@ export function Jugar({ nivelId, grado, repasoTag }: Props) {
       ir('/festejo', true);
       return;
     }
+    void avanzarMision('grado');
     const est = estrellasDe(s);
     const premios = await completarGrado(base!.nivel.id, grado, est, s.mejorRango, Math.round(s.activoMs / 1000));
     guardarFestejo({ ...premios, nivelId: base!.nivel.id, grado, estrellasGrado: est, monedas: premios.monedas + s.monedas });
@@ -229,7 +233,21 @@ export function Jugar({ nivelId, grado, repasoTag }: Props) {
       setSesion(s);
       setOpEstado((o) => ({ ...o, correcta: valor }));
       setFase('acierto');
-      setUltimas(r.monedas);
+      const alPrimero = intento === 0 && !pidioPista;
+      const nuevoCombo = alPrimero ? combo + 1 : 0;
+      setCombo(nuevoCombo);
+      const bonus = (config.misiones.combo.hitos as Record<string, number>)[String(nuevoCombo)] ?? 0;
+      setUltimas(r.monedas + bonus);
+      if (bonus) {
+        setSesion({ ...s, monedas: s.monedas + bonus });
+        void ganar(bonus);
+        setHito({ n: nuevoCombo, bonus });
+        setTimeout(() => sonido('festejo'), 250);
+        setTimeout(() => setHito(null), 2200);
+      }
+      void avanzarMision('acierto');
+      if (alPrimero) void avanzarMision('primerIntento');
+      if (nuevoCombo) void avanzarMision('combo', nuevoCombo);
       // Si la escalera subió, la guía lo festeja.
       setMensaje([frase(guia, 'aciertos'), ejercicio.explicacion, ...(r.subio ? [frase(guia, 'subio')] : [])]);
       void ganar(r.monedas);
@@ -240,6 +258,7 @@ export function Jugar({ nivelId, grado, repasoTag }: Props) {
     anotarError(tag, repaso ? undefined : base!.nivel.id);
     registrarIntento({ nivelId: base!.nivel.id, plantillaId: ejercicio.plantillaId, params: JSON.stringify(ejercicio.params), respuesta: valor, correcta: false, errorTag: tag, pistas: pista, ms });
     sonido('casi');
+    setCombo(0);
     const cfgErr = config.economia.errores;
     if ((!repaso || cfgErr.enRepaso) && restadasEnPregunta.current < cfgErr.maximoPorPregunta) {
       restadasEnPregunta.current += 1;
@@ -333,6 +352,18 @@ export function Jugar({ nivelId, grado, repasoTag }: Props) {
         </button>
         <span className="pildora monedas" aria-label={`${j.monedas} monedas`}><Moneda size={22} /> {j.monedas}</span>
       </div>
+      {combo >= 2 && (
+        <div key={combo} className="combo-chip" role="status" aria-label={`Combo de ${combo} seguidas`}>
+          <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 3-5 3-9 2 2 3 4 3 6 2-3 2-7 1-11z" fill="#ff7a1a" /><path d="M10 12c1 2 4 3 4 6a4 4 0 0 1-8 0c0-2 2-3 2-5 1 1 1 2 2 3z" fill="#ffd54a" /></svg>
+          Combo x{combo}
+        </div>
+      )}
+      {hito && (
+        <div className="hito-combo" role="status" aria-live="assertive">
+          <span className="hito-titulo">¡Combo x{hito.n}!</span>
+          <span className="pildora monedas"><Moneda size={22} /> +{hito.bonus} de regalo</span>
+        </div>
+      )}
 
       {/* Guía con subtítulo siempre visible */}
       <div className="fila" style={{ alignItems: 'flex-start', gap: 10 }}>
