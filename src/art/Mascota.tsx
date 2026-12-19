@@ -1,11 +1,12 @@
 // Mascotas: una versión por etapa (bebé, joven, grande) y por ánimo (contenta, normal, extrañando).
 // Dibujo paramétrico original; nunca se enferman ni desaparecen.
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useId } from 'react';
+import { FiltroVolumen } from './volumen';
 import { mascotaPorId } from '../content/catalogo';
 import type { Animo, Etapa } from '../engine/mascota';
 
 const T = '#2B2350';
-const s = { stroke: T, strokeWidth: 4, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+const s = { stroke: T, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
 const ETAPA = {
   bebe: { cy: 92, r: 52, by: 152, brx: 38, bry: 30, ojo: 9.5 },
@@ -93,7 +94,7 @@ function Accesorio({ id, cx, cy, r, color }: { id: string; cx: number; cy: numbe
   }
 }
 
-function Especie({ especie, etapa, c, c2 }: { especie: string; etapa: Etapa; c: string; c2: string }) {
+function Especie({ especie, etapa, c, c2, fid }: { especie: string; etapa: Etapa; c: string; c2: string; fid: string }) {
   const e = ETAPA[etapa];
   const { cy, r, by, brx, bry } = e;
   const crece = etapa === 'bebe' ? 0 : etapa === 'joven' ? 1 : 2;
@@ -180,13 +181,15 @@ function Especie({ especie, etapa, c, c2 }: { especie: string; etapa: Etapa; c: 
   const cabeza = <circle cx={100} cy={cy} r={r} fill={c} {...s} />;
   return (
     <>
-      {atras}
-      {cuerpo}
+      {/* Sombra en el piso y volumen por partes (luz arriba, sombra abajo). */}
+      <ellipse cx={100} cy={by + bry + 8} rx={brx * 1.05} ry={7} fill="#1a0610" opacity={0.2} />
+      <g filter={`url(#${fid})`}>{atras}</g>
+      <g filter={`url(#${fid})`}>{cuerpo}</g>
       {!marino && especie !== 'tortuga' && especie !== 'pulpito' && panza}
       {marino && especie !== 'pulpito' && panza}
-      {patas}
-      {cabeza}
-      {delante}
+      <g filter={`url(#${fid})`}>{patas}</g>
+      <g filter={`url(#${fid})`}>{cabeza}</g>
+      <g filter={`url(#${fid})`}>{delante}</g>
     </>
   );
 }
@@ -227,10 +230,12 @@ export const MascotaSVG = memo(function MascotaSVG({
 }) {
   const m = mascotaPorId(especie);
   const e = ETAPA[etapa];
+  const fid = `volm${useId().replace(/:/g, '')}`;
   const colorAcc: Record<string, string> = { mono: '#E8505B', gorrito: '#5B3FE0', anteojos: T, corona: '#FFC93C', bufanda: '#0FA88F', flor: '#F28FB8' };
   return (
     <svg width={size} height={size} viewBox="0 -14 200 214" aria-hidden="true" className={className}>
-      <Especie especie={especie} etapa={etapa} c={m.color} c2={m.color2} />
+      <FiltroVolumen id={fid} blur={5} corrimiento={5} />
+      <Especie especie={especie} etapa={etapa} c={m.color} c2={m.color2} fid={fid} />
       {sucia && (
         <g fill="#8A5A3B" opacity={0.45}>
           <ellipse cx={100 - e.brx * 0.45} cy={e.by + 6} rx={9} ry={6} />
@@ -242,7 +247,7 @@ export const MascotaSVG = memo(function MascotaSVG({
       <Cara cx={100} cy={e.cy} r={e.r} ojo={e.ojo} animo={animo} boca={boca} enferma={enferma} dormida={dormida} />
       {accesorios.map((a) => {
         const id = a.replace(/^mascota-/, '');
-        return <Accesorio key={a} id={id} cx={100} cy={e.cy} r={e.r} color={colorAcc[id] ?? '#5B3FE0'} />;
+        return <g key={a} filter={`url(#${fid})`}><Accesorio id={id} cx={100} cy={e.cy} r={e.r} color={colorAcc[id] ?? '#5B3FE0'} /></g>;
       })}
     </svg>
   );

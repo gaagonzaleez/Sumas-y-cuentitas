@@ -3,6 +3,7 @@
 import { memo, useId } from 'react';
 import { ITEM, svgDe } from '../content/catalogo';
 import type { Avatar } from '../datos/tipos';
+import { filtroVolumen, sombraPiso } from './volumen';
 
 const T = '#2B2350';
 const S = `stroke="${T}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
@@ -77,32 +78,40 @@ export function componerAvatar(a: Avatar, idGradiente: string, sinFondo = false)
     : jardinero
       ? pieza(a.arriba) + pieza(a.abajo)
       : pieza(a.abajo) + pieza(a.arriba);
+  // Cada pieza con volumen propio (luz arriba, sombra abajo), siguiendo su silueta.
+  const vol = `vol${idGradiente}`;
+  const v = (svg: string) => (svg ? `<g filter="url(#${vol})">${svg}</g>` : '');
   const capas = [
     sinFondo ? '' : pieza(a.fondo),
-    pieza(a.espalda),
-    pieza(a.pelo, 'svgAtras'),
-    cuerpo(),
-    pieza(a.calzado),
-    ropa,
-    pieza(a.cuello),
-    pieza(a.espalda, 'svgFrente'),
-    cabeza(),
+    sinFondo ? '' : sombraPiso(100, 250, 46, 7),
+    v(pieza(a.espalda)),
+    v(pieza(a.pelo, 'svgAtras')),
+    v(cuerpo()),
+    v(pieza(a.calzado)),
+    v(ropa),
+    v(pieza(a.cuello)),
+    v(pieza(a.espalda, 'svgFrente')),
+    v(cabeza()),
     ojos(a.ojos),
     boca(a.expresion),
     pieza(a.detalle),
-    pieza(a.pelo),
+    v(pieza(a.pelo)),
     pieza(a.cara),
-    pieza(a.cabeza),
-    pieza(a.mano),
+    v(pieza(a.cabeza)),
+    v(pieza(a.mano)),
     sinFondo ? '' : pieza(a.marco),
   ].join('');
   const grad =
     `<defs><linearGradient id="${idGradiente}" x1="0" y1="0" x2="0" y2="1">` +
     ['#E8505B', '#F29A2E', '#FFC93C', '#3DBE7A', '#7CC6F2', '#9A7BF0'].map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join('') +
-    `</linearGradient></defs>`;
+    `</linearGradient>` +
+    filtroVolumen(vol, { blur: 5, corrimiento: 5 }) +
+    `</defs>`;
   return (
     grad +
     capas
+      // Contornos más finos: se ve más prolijo y actual.
+      .replace(/stroke-width="4"/g, 'stroke-width="3"')
       .replace(/var\(--piel\)/g, a.piel)
       .replace(/var\(--pelo\)/g, pelo)
       .replace(/var\(--ojos\)/g, a.colorOjos)
@@ -179,6 +188,9 @@ export function ItemSVG({ id, size = 72, piel = '#F3C49A', pelo = '#6B3F27' }: {
   };
   const contenido =
     (it.capa === 'pelo' ? pieza(id, 'svgAtras') : '') + pieza(id) + (it.svgFrente ? pieza(id, 'svgFrente') : '');
-  const html = contenido.replace(/var\(--piel\)/g, piel).replace(/var\(--pelo\)/g, pelo).replace(/var\(--ojos\)/g, T);
+  const sinVolumen = it.capa === 'fondo' || it.capa === 'marco' || it.capa === 'detalle' || it.capa === 'cara';
+  const fid = `voli${id.replace(/[^\w-]/g, '')}`;
+  const cuerpoItem = contenido.replace(/var\(--piel\)/g, piel).replace(/var\(--pelo\)/g, pelo).replace(/var\(--ojos\)/g, T).replace(/stroke-width="4"/g, 'stroke-width="3"');
+  const html = sinVolumen ? cuerpoItem : `<defs>${filtroVolumen(fid, { blur: 5, corrimiento: 5 })}</defs><g filter="url(#${fid})">${cuerpoItem}</g>`;
   return <svg width={size} height={size} viewBox={vb[it.capa] ?? '0 0 200 260'} aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 }

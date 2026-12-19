@@ -1,5 +1,6 @@
 // Dibujos de objetos para consignas y problemas (manzanas, flores, productos…).
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
+import { FiltroVolumen } from './volumen';
 
 const T = '#2B2350';
 const s = { stroke: T, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
@@ -37,9 +38,11 @@ const D: Record<string, ReactNode> = {
 };
 
 export function Objeto({ id, size = 40 }: { id: string; size?: number }) {
+  const vid = `volo${useId().replace(/:/g, '')}`;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      {D[id] ?? D.estrella}
+      <FiltroVolumen id={vid} blur={1.8} corrimiento={1.8} />
+      <g filter={`url(#${vid})`}>{D[id] ?? D.estrella}</g>
     </svg>
   );
 }
