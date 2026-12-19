@@ -38,6 +38,8 @@ export function configurarVoz(guia: Guia, silencio: boolean) {
 const base = () => `${import.meta.env.BASE_URL}audio/`;
 interface Indice {
   claves: Set<string>;
+  /** Subcarpeta de la voz actual (content/audio/<guia>/<carpeta>/); vacía = audios sueltos de antes. */
+  carpeta: string;
   /** Cambia cuando cambia la voz: se agrega a la dirección para no usar audios viejos guardados. */
   version: string;
 }
@@ -46,12 +48,12 @@ const indices: Partial<Record<Guia, Promise<Indice>>> = {};
 function indice(guia: Guia): Promise<Indice> {
   indices[guia] ??= fetch(`${base()}${guia}/index.json`, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : { claves: [] }))
-    .then((j: { claves: string[]; hash?: string }) => ({ claves: new Set(j.claves), version: j.hash ?? '0' }))
-    .catch(() => ({ claves: new Set<string>(), version: '0' }));
+    .then((j: { claves: string[]; hash?: string; carpeta?: string }) => ({ claves: new Set(j.claves), version: j.hash ?? '0', carpeta: j.carpeta ? `${j.carpeta}/` : '' }))
+    .catch(() => ({ claves: new Set<string>(), version: '0', carpeta: '' }));
   return indices[guia]!;
 }
 
-const urlAudio = (guia: Guia, clave: string, i: Indice) => `${base()}${guia}/${clave}.mp3?v=${i.version}`;
+const urlAudio = (guia: Guia, clave: string, i: Indice) => `${base()}${guia}/${i.carpeta}${clave}.mp3?v=${i.version}`;
 
 let turno = 0;
 let actual: HTMLAudioElement | null = null;

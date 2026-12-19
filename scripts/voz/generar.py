@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Genera los audios de las guías con voces abiertas y gratuitas (Piper y Kokoro).
+"""Genera los audios de las guías con voces abiertas y gratuitas (Chatterbox, Piper y Kokoro).
 
 - Lee content/audio/manifiesto.json (lo arma `npm run audio:manifiesto`).
 - Usa la configuración de scripts/voz/voces.json (se puede cambiar de voz sin tocar la app).
-- Antes de usar una voz verifica su licencia (MODEL_CARD de Piper / licencia de Kokoro) y descarta
-  las que no permiten uso comercial. Anota todo en docs/voces-licencias.json.
-- Solo genera los audios que faltan (o todos si cambió la voz). Guarda mp3 en content/audio/<guia>/.
-- También guarda muestras de cada voz candidata en docs/voces-muestras/ para compararlas.
+- Cada voz se guarda en content/audio/<guia>/<hash>/ (hash = configuración de la voz). La app usa la
+  carpeta que dice content/audio/<guia>/index.json. Mientras una voz nueva se genera, la app sigue con
+  la anterior; cuando la nueva está completa, index.json pasa a la nueva y se borra la vieja.
+- Como Chatterbox es lento, el trabajo se reparte en partes que corren en paralelo en GitHub:
+    --plan                        dice cuántas partes hacen falta (matriz para el flujo de GitHub)
+    --guia G --parte i --partes N genera la parte i de la guía G en --salida (con límite de --minutos)
+    --juntar DIR                  suma lo generado, actualiza index.json y borra lo viejo
 
-Uso: python scripts/voz/generar.py [--solo-muestras] [--limite N]
+Uso local: python scripts/voz/generar.py --guia chispa --parte 0 --partes 1 --limite 20
 """
 import argparse, hashlib, json, os, re, subprocess, sys, tempfile, urllib.request, wave
 from pathlib import Path
@@ -83,6 +86,47 @@ def kokoro_wav(c: dict, texto: str, salida: Path):
     sf.write(str(salida), muestras, sr)
 
 
+REFERENCIA = ('Hola, ¿cómo estás? Hoy vamos a jugar con los números. Vamos a sumar, a restar '
+              'y a contar estrellitas. ¡Va a ser muy divertido!')
+
+
+def referencia(c: dict) -> Path | None:
+    """Voz de muestra (sintética y con licencia libre) que Chatterbox imita. None = voz propia."""
+    r = c.get('referencia')
+    if not r:
+        return None
+    destino = MODELOS / f"ref-{hashlib.sha1(json.dumps(r, sort_keys=True).encode()).hexdigest()[:10]}.wav"
+    if not destino.exists():
+        MODELOS.mkdir(parents=True, exist_ok=True)
+        (piper_wav if r['motor'] == 'piper' else kokoro_wav)(r, REFERENCIA, destino)
+    return destino
+
+
+def chatterbox_wav(c: dict, texto: str, salida: Path):
+    import torch
+    import torchaudio as ta
+    if 'chatterbox' not in _cache:
+        torch.set_num_threads(max(1, os.cpu_count() or 4))
+        carga = torch.load
+        torch.load = lambda *a, **k: carga(*a, **{**k, 'map_location': 'cpu'})  # pesos guardados en GPU
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        _cache['chatterbox'] = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+        LICENCIAS['chatterbox-multilingual'] = {'motor': 'chatterbox', 'licencia': 'MIT', 'fuente': 'ResembleAI/chatterbox'}
+    m = _cache['chatterbox']
+    kw = {'language_id': 'es', 'exaggeration': c.get('exageracion', 0.5), 'cfg_weight': c.get('cfg', 0.5)}
+    ref = referencia(c)
+    if ref:
+        kw['audio_prompt_path'] = str(ref)
+    # Con textos muy cortos a veces "sigue hablando": si dura demasiado, se prueba de nuevo.
+    maximo = 1.6 + 0.11 * len(texto)
+    for intento in range(3):
+        torch.manual_seed(1234 + intento)
+        w = m.generate(texto, **kw)
+        if w.shape[-1] / m.sr <= maximo or intento == 2:
+            break
+    ta.save(str(salida), w, m.sr)
+
+
 def a_mp3(wav: Path, mp3: Path, semitonos: float):
     f = CFG['mp3']['frecuencia']
     filtros = []
@@ -112,14 +156,14 @@ def texto_para_voz(clave: str, texto: str) -> str:
 def decir(c: dict, texto: str, mp3: Path):
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / 'a.wav'
-        (piper_wav if c['motor'] == 'piper' else kokoro_wav)(c, texto, wav)
+        {'piper': piper_wav, 'kokoro': kokoro_wav, 'chatterbox': chatterbox_wav}[c['motor']](c, texto, wav)
         a_mp3(wav, mp3, c.get('semitonos', 0))
 
 
 def elegir(candidatas: list) -> dict:
     for c in candidatas:
         try:
-            lic = licencia_piper(c['modelo']) if c['motor'] == 'piper' else 'Apache-2.0'
+            lic = licencia_piper(c['modelo']) if c['motor'] == 'piper' else 'MIT' if c['motor'] == 'chatterbox' else 'Apache-2.0'
             if c['motor'] == 'kokoro':
                 LICENCIAS['kokoro-v1.0'] = {'motor': 'kokoro', 'licencia': 'Apache-2.0', 'fuente': 'hexgrad/Kokoro-82M y thewh1teagle/kokoro-onnx'}
             if permitida(lic):
@@ -131,81 +175,129 @@ def elegir(candidatas: list) -> dict:
 
 
 # Cambiar este número obliga a regenerar todos los audios (por ejemplo, si cambia cómo se procesan).
-VERSION_PROCESO = 2
+VERSION_PROCESO = 3
 
 
 def hash_cfg(c: dict) -> str:
     return hashlib.sha1(json.dumps({**c, 'mp3': CFG['mp3'], 'proceso': VERSION_PROCESO}, sort_keys=True).encode()).hexdigest()[:12]
 
 
+AUDIO = RAIZ / 'content' / 'audio'
+
+
+def manifiesto() -> dict:
+    return json.loads((AUDIO / 'manifiesto.json').read_text())['claves']
+
+
+def voz_de(guia: str) -> dict:
+    # Una sola candidata por guía: si no se puede usar, falla (nunca mezcla voces en una carpeta).
+    return elegir(CFG['guias'][guia]['candidatas'])
+
+
+def faltantes(guia: str, c: dict, man: dict) -> list:
+    carpeta = AUDIO / guia / hash_cfg(c)
+    hechos = {f.stem for f in carpeta.glob('*.mp3')} if carpeta.exists() else set()
+    return sorted(k for k in man if k not in hechos)
+
+
+def plan():
+    """Matriz de partes para GitHub: ~CLAVES_POR_PARTE audios faltantes por parte."""
+    man = manifiesto()
+    matriz = []
+    for guia in CFG['guias']:
+        c = voz_de(guia)
+        n = len(faltantes(guia, c, man))
+        por_parte = CFG.get('clavesPorParte', {}).get(c['motor'], 100000)
+        partes = min(CFG.get('maximoPartes', 12), max(1, -(-n // por_parte))) if n else 0
+        print(f'{guia}: faltan {n} audios con {c["motor"]} -> {partes} partes', file=sys.stderr)
+        matriz += [{'guia': guia, 'parte': i, 'partes': partes} for i in range(partes)]
+    print(json.dumps({'include': matriz}))
+
+
+def generar_parte(guia: str, parte: int, partes: int, salida: Path, minutos: float, limite: int):
+    import time
+    fin = time.time() + minutos * 60 if minutos else None
+    man = manifiesto()
+    c = voz_de(guia)
+    h = hash_cfg(c)
+    lista = [k for i, k in enumerate(faltantes(guia, c, man)) if i % partes == parte]
+    destino = salida / guia / h
+    destino.mkdir(parents=True, exist_ok=True)
+    print(f'{guia} parte {parte + 1}/{partes}: {len(lista)} audios con {c["motor"]}', flush=True)
+    hechos = 0
+    for clave in lista:
+        try:
+            decir(c, texto_para_voz(clave, man[clave]), destino / f'{clave}.mp3')
+        except Exception as e:
+            print('  error con', clave, man[clave], e, flush=True)
+            continue
+        hechos += 1
+        if hechos % 50 == 0:
+            print(f'  {hechos}/{len(lista)}', flush=True)
+        if (limite and hechos >= limite) or (fin and time.time() > fin):
+            print('  se terminó el tiempo de esta parte; sigue en la próxima corrida', flush=True)
+            break
+    guardar_licencias({guia: c})
+
+
+def juntar(origen: Path | None):
+    """Copia lo generado, y para cada guía con su voz completa: la activa y borra la anterior."""
+    import shutil
+    man = manifiesto()
+    falta_algo = False
+    for guia in CFG['guias']:
+        c = voz_de(guia)
+        h = hash_cfg(c)
+        carpeta = AUDIO / guia
+        nueva = carpeta / h
+        nueva.mkdir(parents=True, exist_ok=True)
+        if origen and (origen / guia / h).exists():
+            for f in (origen / guia / h).glob('*.mp3'):
+                shutil.copy2(f, nueva / f.name)
+        # Lo que ya no se usa, afuera.
+        for f in nueva.glob('*.mp3'):
+            if f.stem not in man:
+                f.unlink()
+        hechas = sorted(f.stem for f in nueva.glob('*.mp3'))
+        idx_path = carpeta / 'index.json'
+        previo = json.loads(idx_path.read_text()) if idx_path.exists() else {}
+        completa = len(hechas) == len(man)
+        falta_algo |= not completa
+        print(f'{guia}: {len(hechas)}/{len(man)} audios con la voz {h}', flush=True)
+        if completa or previo.get('hash') == h or not previo:
+            # Voz nueva completa (o la misma voz con frases nuevas): pasa a usarse.
+            idx_path.write_text(json.dumps({'voz': c, 'hash': h, 'carpeta': h, 'claves': hechas}, ensure_ascii=False) + '\n')
+        if completa:
+            for f in carpeta.glob('*.mp3'):
+                f.unlink()
+            for d in carpeta.iterdir():
+                if d.is_dir() and d.name != h:
+                    shutil.rmtree(d)
+    guardar_licencias({g: voz_de(g) for g in CFG['guias']})
+    if falta_algo:
+        (RAIZ / '.faltan-voces').write_text('si')
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--solo-muestras', action='store_true')
+    ap.add_argument('--plan', action='store_true')
+    ap.add_argument('--guia')
+    ap.add_argument('--parte', type=int, default=0)
+    ap.add_argument('--partes', type=int, default=1)
+    ap.add_argument('--salida', type=Path, default=Path('voces-generadas'))
+    ap.add_argument('--juntar', type=Path, nargs='?', const=Path(''), default=None)
     ap.add_argument('--limite', type=int, default=0)
-    # Para no pasarse del tiempo de GitHub: guarda lo hecho y sigue en la próxima corrida.
+    # Para no pasarse del tiempo de GitHub: cada parte guarda lo hecho y el resto sigue después.
     ap.add_argument('--minutos', type=float, default=float(os.environ.get('MINUTOS_VOZ', 0)))
     args = ap.parse_args()
     MODELOS.mkdir(parents=True, exist_ok=True)
-
-    # Muestras para comparar voces
-    dm = RAIZ / 'docs' / 'voces-muestras'
-    dm.mkdir(parents=True, exist_ok=True)
-    for c in CFG['muestras']['candidatas']:
-        try:
-            lic = licencia_piper(c['modelo']) if c['motor'] == 'piper' else 'Apache-2.0'
-            for i, f in enumerate(CFG['muestras']['frases']):
-                destino = dm / f'{c["nombre"]}-{i + 1}.mp3'
-                if not destino.exists():
-                    decir(c, f, destino)
-            print('  muestra', c['nombre'], lic)
-        except Exception as e:
-            print('  sin muestra para', c['nombre'], e)
-    if args.solo_muestras:
-        guardar_licencias({})
-        return
-
-    manifiesto = json.loads((RAIZ / 'content/audio/manifiesto.json').read_text())['claves']
-    import time
-    fin = time.time() + args.minutos * 60 if args.minutos else None
-    elegidas = {}
-    for guia, g in CFG['guias'].items():
-        c = elegir(g['candidatas'])
-        elegidas[guia] = c
-        h = hash_cfg(c)
-        carpeta = RAIZ / 'content' / 'audio' / guia
-        carpeta.mkdir(parents=True, exist_ok=True)
-        idx_path = carpeta / 'index.json'
-        previo = json.loads(idx_path.read_text()) if idx_path.exists() else {}
-        if previo.get('hash') != h:
-            for f in carpeta.glob('*.mp3'):
-                f.unlink()
-        hechos = 0
-        for clave, texto in manifiesto.items():
-            mp3 = carpeta / f'{clave}.mp3'
-            if mp3.exists():
-                continue
-            try:
-                decir(c, texto_para_voz(clave, texto), mp3)
-            except Exception as e:
-                print('  error con', clave, texto, e)
-                continue
-            hechos += 1
-            if hechos % 200 == 0:
-                print(f'  {guia}: {hechos} audios nuevos', flush=True)
-            if args.limite and hechos >= args.limite:
-                break
-            if fin and time.time() > fin:
-                print(f'  {guia}: se terminó el tiempo; sigue en la próxima corrida', flush=True)
-                (RAIZ / '.faltan-voces').write_text('si')
-                break
-        # Se borran audios que ya no se usan.
-        for f in carpeta.glob('*.mp3'):
-            if f.stem not in manifiesto:
-                f.unlink()
-        claves = sorted(f.stem for f in carpeta.glob('*.mp3'))
-        idx_path.write_text(json.dumps({'voz': c, 'hash': h, 'claves': claves}, ensure_ascii=False) + '\n')
-        print(f'{guia}: {len(claves)} audios ({hechos} nuevos) con {c.get("modelo") or c.get("voz")}')
-    guardar_licencias(elegidas)
+    if args.plan:
+        return plan()
+    if args.juntar is not None:
+        return juntar(args.juntar if str(args.juntar) else None)
+    if args.guia:
+        return generar_parte(args.guia, args.parte, args.partes, args.salida, args.minutos, args.limite)
+    ap.error('Indicá --plan, --juntar o --guia')
 
 
 def guardar_licencias(elegidas: dict):

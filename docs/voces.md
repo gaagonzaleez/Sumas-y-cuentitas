@@ -43,6 +43,15 @@ Ga pidió que la voz suene menos robótica. Cambios:
 
 Todo se ajusta en `scripts/voz/voces.json`. Cambiar `VERSION_PROCESO` en `generar.py` obliga a regenerar todos los audios.
 
+## Diciembre 2026: Chatterbox (elección de Ga)
+
+Ga escuchó la página de muestras y eligió **"Chatterbox, voz propia en español"** (Resemble AI, licencia MIT).
+- **Chispa:** Chatterbox con su voz propia (exageración 0,5).
+- **Seño Cande:** Chatterbox imitando la voz Dora de Kokoro (para que suene distinta de Chispa).
+- **Lucho:** Chatterbox imitando la voz Alex de Kokoro, con acento latino.
+
+Chatterbox suena mucho más natural pero es lento (unas 9 veces el tiempo del audio en las computadoras de GitHub). Por eso el flujo "Voces de las guías" reparte el trabajo en partes que corren en paralelo, guarda cada voz en `content/audio/<guia>/<hash>/` y la app la empieza a usar recién cuando está completa.
+
 ## Límites
 
 Las voces gratuitas suenan bien, pero son menos expresivas que las pagas. Si en algún momento no alcanza, Ga puede decidir pagar una voz: solo hay que cambiar el motor en `scripts/voz/generar.py`.
