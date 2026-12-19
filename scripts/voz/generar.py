@@ -225,11 +225,15 @@ def generar_parte(guia: str, parte: int, partes: int, salida: Path, minutos: flo
     destino.mkdir(parents=True, exist_ok=True)
     print(f'{guia} parte {parte + 1}/{partes}: {len(lista)} audios con {c["motor"]}', flush=True)
     hechos = 0
+    errores = 0
     for clave in lista:
         try:
             decir(c, texto_para_voz(clave, man[clave]), destino / f'{clave}.mp3')
         except Exception as e:
             print('  error con', clave, man[clave], e, flush=True)
+            errores += 1
+            if errores >= 5 and hechos == 0:
+                raise SystemExit('Los primeros audios fallaron todos: se corta para no gastar horas sin generar nada.')
             continue
         hechos += 1
         if hechos % 50 == 0:

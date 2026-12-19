@@ -77,10 +77,13 @@ jobs:
       - name: Instalar voces y ffmpeg
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg rubberband-cli
+          # El mismo orden que en "Comparar voces", que funcionó (si no, numpy queda mezclado).
+          pip install piper-tts==1.3.0 kokoro-onnx==0.4.9 soundfile
           pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install "numpy<2" setuptools wheel cython
           pip install --no-build-isolation pkuseg==0.0.25
-          pip install chatterbox-tts piper-tts==1.3.0 kokoro-onnx==0.4.9 soundfile
+          pip install chatterbox-tts
+          python -c "import numpy, torch, torchaudio; from chatterbox.mtl_tts import ChatterboxMultilingualTTS; print('numpy', numpy.__version__, 'torch', torch.__version__)"
       - uses: actions/cache@v4
         with:
           path: |
