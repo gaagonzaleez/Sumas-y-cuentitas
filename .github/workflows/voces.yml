@@ -135,7 +135,8 @@ jobs:
           for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break || sleep $((i*5)); done
           echo "cambios=si" >> "$GITHUB_OUTPUT"
       - name: Si faltaron audios, seguir en otra corrida
-        if: always()
+        # Solo si esta corrida avanzó algo: si no, se cortaría en un bucle infinito.
+        if: always() && steps.commit.outputs.cambios == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

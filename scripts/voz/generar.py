@@ -232,14 +232,7 @@ def generar_parte(guia: str, parte: int, partes: int, salida: Path, minutos: flo
     errores = 0
     for clave in lista:
         try:
-            try:
-                decir(c, texto_para_voz(clave, man[clave]), destino / f'{clave}.mp3')
-            except Exception:
-                # Chatterbox no puede decir una letra sola ("g", "t"): se dice su nombre ("ge", "te").
-                letra = re.sub(r'[^a-záéíóúñ]', '', man[clave].strip().lower())
-                if len(letra) != 1:
-                    raise
-                decir(c, NOMBRE_LETRA.get(letra, letra) + ',', destino / f'{clave}.mp3')
+            decir_con_respaldo(c, clave, man[clave], destino / f'{clave}.mp3')
         except Exception as e:
             print('  error con', clave, man[clave], e, flush=True)
             errores += 1
@@ -253,6 +246,31 @@ def generar_parte(guia: str, parte: int, partes: int, salida: Path, minutos: flo
             print('  se terminó el tiempo de esta parte; sigue en la próxima corrida', flush=True)
             break
     guardar_licencias({guia: c})
+
+
+def decir_con_respaldo(c: dict, clave: str, texto: str, mp3: Path):
+    """Chatterbox no puede decir palabras muy cortas ("El", "Si", "g"): se prueban variantes y,
+    si ninguna sale, se usa la voz de respaldo (la de referencia, o Kokoro) solo para ese pedacito."""
+    t = texto_para_voz(clave, texto)
+    letra = re.sub(r'[^a-záéíóúñ]', '', texto.strip().lower())
+    variantes = [t]
+    if len(letra) == 1:
+        variantes.append(NOMBRE_LETRA.get(letra, letra) + ',')
+    base = t.rstrip(',.;:!? ')
+    variantes += [base + '...', '¡' + base + '!', base + '.']
+    ultimo = None
+    for v in variantes:
+        try:
+            decir(c, v, mp3)
+            return
+        except Exception as e:
+            ultimo = e
+    if c.get('motor') != 'chatterbox':
+        raise ultimo
+    respaldo = dict(c.get('referencia') or c.get('respaldo') or {'motor': 'kokoro', 'voz': 'ef_dora', 'velocidad': 1.0})
+    respaldo.setdefault('semitonos', c.get('semitonos', 0))
+    print('  respaldo para', clave, repr(texto), flush=True)
+    decir(respaldo, variantes[1] if len(letra) == 1 else t, mp3)
 
 
 def juntar(origen: Path | None):
